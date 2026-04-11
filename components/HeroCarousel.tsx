@@ -129,11 +129,11 @@ export default function HeroCarousel() {
 
     if (absOffset > 2) return null;
 
-    const xMap: Record<number, number>  = { 0: 0, 1: 340, '-1': -340, 2: 570, '-2': -570 };
+    const xMap: Record<number, number> = { 0: 0, 1: 340, '-1': -340, 2: 570, '-2': -570 };
     const scaleMap: Record<number, number> = { 0: 1.15, 1: 0.88, '-1': 0.88, 2: 0.72, '-2': 0.72 };
-    const opacMap: Record<number, number>  = { 0: 1,   1: 0.60, '-1': 0.60, 2: 0.30, '-2': 0.30 };
-    const zMap: Record<number, number>    = { 0: 30,  1: 20,   '-1': 20,   2: 10,   '-2': 10 };
-    const rotY: Record<number, number>    = { 0: 0,   1: -18,  '-1': 18,   2: -28,  '-2': 28 };
+    const opacMap: Record<number, number> = { 0: 1, 1: 0.60, '-1': 0.60, 2: 0.30, '-2': 0.30 };
+    const zMap: Record<number, number> = { 0: 30, 1: 20, '-1': 20, 2: 10, '-2': 10 };
+    const rotY: Record<number, number> = { 0: 0, 1: -18, '-1': 18, 2: -28, '-2': 28 };
 
     return {
       x: xMap[offset] ?? 0,

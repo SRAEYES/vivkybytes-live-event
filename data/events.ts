@@ -76,7 +76,7 @@ export const events: VickyEvent[] = [
     category: 'Tech',
     tags: ['AI', 'AGI', 'Future'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 1200000), 
+    scheduledTime: new Date(Date.now() - 1200000),
   },
   {
     id: 'evt-6',
