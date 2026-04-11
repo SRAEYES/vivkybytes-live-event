@@ -1,0 +1,260 @@
+'use client';
+
+import { useState, useEffect, useRef, useCallback } from 'react';
+import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
+import { Play, Plus } from 'lucide-react';
+
+const carouselItems = [
+  {
+    id: 1,
+    image: 'https://images.unsplash.com/photo-1642731673673-14da96f8f8f9?q=80&w=2070&auto=format&fit=crop',
+    title: 'Family Summer Time',
+    genre: 'Disney • Family',
+    time: '1h 20m',
+    year: '2024',
+    lang: 'English',
+    rating: '8.4',
+  },
+  {
+    id: 2,
+    image: 'https://images.unsplash.com/photo-1536440136628-849c177e76a1?q=80&w=1925&auto=format&fit=crop',
+    title: 'Bilinear Brothers II',
+    genre: 'Adventure • Comedy',
+    time: '1h 45m',
+    year: '2022',
+    lang: 'English',
+    rating: '9.1',
+  },
+  {
+    id: 3,
+    image: 'https://images.unsplash.com/photo-1626814026160-2237a95fc5a0?q=80&w=2070&auto=format&fit=crop',
+    title: 'Future Chronicles',
+    genre: 'Sci-Fi • Thriller',
+    time: '2h 10m',
+    year: '2025',
+    lang: 'English',
+    rating: '8.8',
+  },
+  {
+    id: 4,
+    image: 'https://images.unsplash.com/photo-1518834107812-67b0b7c58434?q=80&w=2070&auto=format&fit=crop',
+    title: 'Neon Phantoms',
+    genre: 'Action • Drama',
+    time: '1h 55m',
+    year: '2025',
+    lang: 'English',
+    rating: '8.6',
+  },
+  {
+    id: 5,
+    image: 'https://images.unsplash.com/photo-1598899134739-24c46f58b8c0?q=80&w=2056&auto=format&fit=crop',
+    title: 'Stellar Odyssey',
+    genre: 'Sci-Fi • Epic',
+    time: '2h 30m',
+    year: '2024',
+    lang: 'English',
+    rating: '9.3',
+  },
+];
+
+function StarRating({ rating }: { rating: string }) {
+  return (
+    <div className="flex items-center gap-1">
+      <span className="text-yellow-400 text-xs">★</span>
+      <span className="text-white font-bold text-sm">{rating}</span>
+    </div>
+  );
+}
+
+export default function HeroCarousel() {
+  const [activeIndex, setActiveIndex] = useState(2);
+  const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const dragStartX = useRef(0);
+  const isDragging = useRef(false);
+
+  const startAutoPlay = useCallback(() => {
+    autoPlayRef.current = setInterval(() => {
+      setActiveIndex((prev) => (prev + 1) % carouselItems.length);
+    }, 3800);
+  }, []);
+
+  const stopAutoPlay = useCallback(() => {
+    if (autoPlayRef.current) {
+      clearInterval(autoPlayRef.current);
+      autoPlayRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    startAutoPlay();
+    return () => stopAutoPlay();
+  }, [startAutoPlay, stopAutoPlay]);
+
+  const handleMouseDown = (e: React.MouseEvent) => {
+    dragStartX.current = e.clientX;
+    isDragging.current = true;
+    stopAutoPlay();
+  };
+  const handleMouseUp = (e: React.MouseEvent) => {
+    if (!isDragging.current) return;
+    const diff = dragStartX.current - e.clientX;
+    if (Math.abs(diff) > 50) {
+      if (diff > 0) setActiveIndex((p) => (p + 1) % carouselItems.length);
+      else setActiveIndex((p) => (p - 1 + carouselItems.length) % carouselItems.length);
+    }
+    isDragging.current = false;
+    startAutoPlay();
+  };
+  const handleTouchStart = (e: React.TouchEvent) => {
+    dragStartX.current = e.touches[0].clientX;
+    stopAutoPlay();
+  };
+  const handleTouchEnd = (e: React.TouchEvent) => {
+    const diff = dragStartX.current - e.changedTouches[0].clientX;
+    if (Math.abs(diff) > 40) {
+      if (diff > 0) setActiveIndex((p) => (p + 1) % carouselItems.length);
+      else setActiveIndex((p) => (p - 1 + carouselItems.length) % carouselItems.length);
+    }
+    startAutoPlay();
+  };
+
+  const getItemStyle = (index: number) => {
+    const total = carouselItems.length;
+    let offset = index - activeIndex;
+    if (offset > total / 2) offset -= total;
+    if (offset < -total / 2) offset += total;
+
+    const absOffset = Math.abs(offset);
+
+    if (absOffset > 2) return null;
+
+    const xMap: Record<number, number>  = { 0: 0, 1: 340, '-1': -340, 2: 570, '-2': -570 };
+    const scaleMap: Record<number, number> = { 0: 1.15, 1: 0.88, '-1': 0.88, 2: 0.72, '-2': 0.72 };
+    const opacMap: Record<number, number>  = { 0: 1,   1: 0.60, '-1': 0.60, 2: 0.30, '-2': 0.30 };
+    const zMap: Record<number, number>    = { 0: 30,  1: 20,   '-1': 20,   2: 10,   '-2': 10 };
+    const rotY: Record<number, number>    = { 0: 0,   1: -18,  '-1': 18,   2: -28,  '-2': 28 };
+
+    return {
+      x: xMap[offset] ?? 0,
+      scale: scaleMap[offset] ?? 0,
+      opacity: opacMap[offset] ?? 0,
+      zIndex: zMap[offset] ?? 0,
+      rotateY: rotY[offset] ?? 0,
+    };
+  };
+
+  const active = carouselItems[activeIndex];
+
+  return (
+    <div className="relative w-full overflow-hidden pt-10 pb-8 flex flex-col items-center">
+      {/* Hero Title */}
+      <motion.div
+        initial={{ opacity: 0, y: -30 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.9 }}
+        className="text-center z-10 mb-12 px-4 max-w-5xl mx-auto"
+      >
+        <p className="text-xs uppercase tracking-[0.3em] text-violet-400 font-semibold mb-4">Premium Streaming Platform</p>
+        <h1 className="text-5xl sm:text-6xl md:text-7xl font-black leading-tight mb-6">
+          <span className="shimmer-text">Discover</span>{' '}
+          <span className="text-white">the Series</span>
+          <br />
+          <span className="text-white/80">Streaming</span>{' '}
+          <span className="grad-text">Experience</span>
+        </h1>
+        <p className="text-base sm:text-lg text-white/40 max-w-xl mx-auto font-light leading-relaxed mb-8">
+          Curated by world-class creators — cinematic stories, live streams, and exclusive premieres await you
+        </p>
+
+        <div className="flex items-center justify-center gap-4">
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.97 }}
+            className="flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm text-white"
+            style={{
+              background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%)',
+              boxShadow: '0 0 30px rgba(124, 58, 237, 0.4)'
+            }}
+          >
+            <Play size={16} fill="white" /> Watch Now
+          </motion.button>
+          <motion.button
+            whileHover={{ scale: 1.05 }}
+            whileTap={{ scale: 0.97 }}
+            className="flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm glass-icon text-white/80"
+          >
+            <Plus size={16} /> My Wishlist
+          </motion.button>
+        </div>
+      </motion.div>
+
+      {/* 3D Coverflow */}
+      <div
+        ref={carouselRef}
+        className="relative w-full h-[260px] sm:h-[360px] md:h-[460px] flex items-center justify-center cursor-grab active:cursor-grabbing select-none"
+        style={{ perspective: 1400 }}
+        onMouseDown={handleMouseDown}
+        onMouseUp={handleMouseUp}
+        onMouseLeave={() => { isDragging.current = false; startAutoPlay(); }}
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
+        {carouselItems.map((item, index) => {
+          const style = getItemStyle(index);
+          if (!style) return null;
+          const isActive = index === activeIndex;
+          return (
+            <motion.div
+              key={item.id}
+              initial={false}
+              animate={{
+                x: style.x,
+                scale: style.scale,
+                opacity: style.opacity,
+                rotateY: style.rotateY,
+              }}
+              transition={{ duration: 0.65, ease: [0.32, 0.72, 0, 1] }}
+              style={{ zIndex: style.zIndex, transformStyle: 'preserve-3d' }}
+              className="absolute w-[220px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
+              onClick={() => !isActive && setActiveIndex(index)}
+            >
+              {/* Card glow border */}
+              {isActive && (
+                <div className="absolute inset-0 rounded-3xl ring-1 ring-violet-400/30 shadow-[0_0_60px_rgba(124,58,237,0.3)] z-20 pointer-events-none" />
+              )}
+              <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent z-10" />
+              <img src={item.image} alt={item.title} className="w-full h-full object-cover" draggable={false} />
+
+              {isActive && (
+                <div className="absolute bottom-6 left-6 right-6 z-20">
+                  <div className="flex items-center gap-3 mb-2">
+                    <span className="text-xs bg-violet-500/30 border border-violet-400/30 text-violet-300 px-2 py-0.5 rounded-full backdrop-blur-sm font-medium">{item.genre}</span>
+                    <StarRating rating={item.rating} />
+                  </div>
+                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{item.title}</h2>
+                  <div className="flex items-center gap-4 mt-2 text-xs text-white/50 font-medium">
+                    <span>⏱ {item.time}</span>
+                    <span>📅 {item.year}</span>
+                    <span>🌐 {item.lang}</span>
+                  </div>
+                </div>
+              )}
+            </motion.div>
+          );
+        })}
+      </div>
+
+      {/* Dot indicators */}
+      <div className="flex items-center gap-2 mt-8 z-10">
+        {carouselItems.map((_, i) => (
+          <button
+            key={i}
+            onClick={() => { setActiveIndex(i); stopAutoPlay(); startAutoPlay(); }}
+            className={`rounded-full transition-all duration-300 ${i === activeIndex ? 'w-8 h-2 bg-violet-400' : 'w-2 h-2 bg-white/20 hover:bg-white/40'}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
