@@ -109,8 +109,10 @@ export default function HeroCarousel() {
     if (!el) return;
     const compute = () => {
       const width = el.clientWidth || 1200;
-      const near = Math.round(Math.min(340, Math.max(210, width * 0.22)));
-      const far = Math.round(Math.min(620, near * 1.68));
+      const isMobile = width < 640;
+      // On mobile, the active card is 280px wide. We need near offset to be enough to see the edges.
+      const near = isMobile ? 180 : Math.round(Math.min(340, Math.max(210, width * 0.22)));
+      const far = isMobile ? 320 : Math.round(Math.min(620, near * 1.68));
       setXOffsets({ near, far });
     };
     compute();
@@ -214,7 +216,7 @@ export default function HeroCarousel() {
             onClick={() => router.push(`/event/evt-${active.id}`)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
-            className="flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm text-white"
+            className="flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-full font-bold text-sm text-white"
             style={{
               background: 'linear-gradient(135deg, #7c3aed 0%, #4f46e5 50%, #2563eb 100%)',
               boxShadow: '0 0 30px rgba(124, 58, 237, 0.4)'
@@ -226,7 +228,7 @@ export default function HeroCarousel() {
             onClick={() => alert(`Added ${active.title} to My Wishlist!`)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
-            className="flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm glass-icon text-white/80"
+            className="flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm glass-icon text-white/80"
           >
             <Plus size={16} /> My Wishlist
           </motion.button>
@@ -292,7 +294,7 @@ export default function HeroCarousel() {
               }}
               transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
               style={{ zIndex: style.zIndex, transformStyle: 'preserve-3d' }}
-              className="absolute w-[220px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
+              className="absolute w-[280px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
               onClick={() => {
                 if (!isActive) {
                   setActiveIndex(index);
@@ -313,8 +315,8 @@ export default function HeroCarousel() {
                     <span className="text-xs bg-violet-500/30 border border-violet-400/30 text-violet-300 px-2 py-0.5 rounded-full backdrop-blur-sm font-medium">{item.genre}</span>
                     <StarRating rating={item.rating} />
                   </div>
-                  <h2 className="text-2xl sm:text-3xl font-black text-white tracking-tight">{item.title}</h2>
-                  <div className="flex items-center gap-4 mt-2 text-xs text-white/50 font-medium">
+                  <h2 className="text-xl sm:text-3xl font-black text-white tracking-tight leading-tight">{item.title}</h2>
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-1 sm:mt-2 text-[10px] sm:text-xs text-white/50 font-medium">
                     <span>⏱ {item.time}</span>
                     <span>📅 {item.year}</span>
                     <span>🌐 {item.lang}</span>

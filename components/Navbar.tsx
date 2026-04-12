@@ -87,7 +87,7 @@ export default function Navbar() {
         <div className="relative flex items-center justify-center glass-icon w-10 h-10 rounded-2xl text-violet-400 shadow-lg transition-all">
           <Tv size={20} strokeWidth={2.5} />
         </div>
-        <span className="text-xl font-bold tracking-tight">
+        <span className="hidden sm:inline text-xl font-bold tracking-tight">
           Vicky<span className="grad-text">Bytes</span>
         </span>
       </Link>
