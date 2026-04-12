@@ -7,7 +7,7 @@ import { Play, Plus } from 'lucide-react';
 const carouselItems = [
   {
     id: 1,
-    image: 'https://images.unsplash.com/photo-1642731673673-14da96f8f8f9?q=80&w=2070&auto=format&fit=crop',
+    image: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?q=80&w=2070&auto=format&fit=crop',
     title: 'Family Summer Time',
     genre: 'Disney • Family',
     time: '1h 20m',
@@ -76,7 +76,7 @@ export default function HeroCarousel() {
   const startAutoPlay = useCallback(() => {
     autoPlayRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % carouselItems.length);
-    }, 3800);
+    }, 6000);
   }, []);
 
   const stopAutoPlay = useCallback(() => {
@@ -167,8 +167,9 @@ export default function HeroCarousel() {
           Curated by world-class creators — cinematic stories, live streams, and exclusive premieres await you
         </p>
 
-        <div className="flex items-center justify-center gap-4">
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-20">
           <motion.button
+            onClick={() => window.location.href = `/event/evt-${active.id}`}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
             className="flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm text-white"
@@ -180,6 +181,7 @@ export default function HeroCarousel() {
             <Play size={16} fill="white" /> Watch Now
           </motion.button>
           <motion.button
+            onClick={() => alert(`Added ${active.title} to My Wishlist!`)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
             className="flex items-center gap-2 px-8 py-3.5 rounded-full font-semibold text-sm glass-icon text-white/80"

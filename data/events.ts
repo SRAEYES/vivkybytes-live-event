@@ -57,7 +57,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-4',
     title: 'Build a Next.js Fullstack App From Scratch',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1633356122544-f134324a6cee?q=80&w=1470&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1498050108023-c5249f4df085?q=80&w=1472&auto=format&fit=crop',
     hostName: 'CodeWithVicky',
     hostAvatar: 'https://i.pravatar.cc/150?img=4',
     viewers: 0,
@@ -69,7 +69,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-5',
     title: 'AI in 2026: What\'s Next for AGI?',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1620712943543-bcc4688e7485?q=80&w=1565&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1677442136019-21780ecad995?q=80&w=1632&auto=format&fit=crop',
     hostName: 'Tech Innovators',
     hostAvatar: 'https://i.pravatar.cc/150?img=5',
     viewers: 6530,
@@ -81,7 +81,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-6',
     title: 'Live Crypto Trading & Market Analysis',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1621504450181-5d156f065317?q=80&w=1374&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1605792657660-596af9009e82?q=80&w=1402&auto=format&fit=crop',
     hostName: 'Crypto Bull',
     hostAvatar: 'https://i.pravatar.cc/150?img=6',
     viewers: 3200,
@@ -105,7 +105,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-8',
     title: 'Web3 & Decentralization Summit',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1639762681485-074b7f438ae5?q=80&w=1632&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1642104704074-907c0698cbd9?q=80&w=1632&auto=format&fit=crop',
     hostName: 'Web3 Builders',
     hostAvatar: 'https://i.pravatar.cc/150?img=8',
     viewers: 0,
@@ -129,7 +129,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-10',
     title: 'Learn English: Conversation Practice',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1546410531-ee4cb1270cb2?q=80&w=1470&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1577563908411-5077b6dc7624?q=80&w=1470&auto=format&fit=crop',
     hostName: 'Lingua Live',
     hostAvatar: 'https://i.pravatar.cc/150?img=10',
     viewers: 890,
@@ -141,7 +141,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-11',
     title: 'Standup Comedy Night',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1585699324551-f6c309eedeca?q=80&w=1470&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1527224857830-43a7acc85260?q=80&w=1471&auto=format&fit=crop',
     hostName: 'Laugh Out Loud',
     hostAvatar: 'https://i.pravatar.cc/150?img=15',
     viewers: 0,
@@ -177,7 +177,7 @@ export const events: VickyEvent[] = [
   {
     id: 'evt-14',
     title: 'Cooking Masterclass: Italian Cuisine',
-    thumbnailUrl: 'https://images.unsplash.com/photo-1498837167922-41c53bbfbc2a?q=80&w=1470&auto=format&fit=crop',
+    thumbnailUrl: 'https://images.unsplash.com/photo-1556910103-1c02745aae4d?q=80&w=1470&auto=format&fit=crop',
     hostName: 'Chef Luigi',
     hostAvatar: 'https://i.pravatar.cc/150?img=18',
     viewers: 0,
