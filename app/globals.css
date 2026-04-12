@@ -155,27 +155,6 @@ body {
   border: 1px solid var(--panel-border);
 }
 
-/* Stronger dropdown surface on small screens */
-.glass-popover {
-  background: rgba(20, 20, 35, 0.72);
-  backdrop-filter: blur(22px) saturate(185%);
-  -webkit-backdrop-filter: blur(22px) saturate(185%);
-  border: 1px solid rgba(255, 255, 255, 0.10);
-}
-
-@media (max-width: 768px) {
-  .glass-popover {
-    background: linear-gradient(
-      135deg,
-      rgba(34, 20, 66, 0.92) 0%,
-      rgba(13, 13, 20, 0.86) 45%,
-      rgba(10, 22, 46, 0.90) 100%
-    );
-    border-color: rgba(167, 139, 250, 0.22);
-    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55);
-  }
-}
-
 .glass-icon {
   background: rgba(255, 255, 255, 0.08);
   backdrop-filter: blur(16px) saturate(180%);
