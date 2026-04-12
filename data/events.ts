@@ -15,6 +15,10 @@ export interface VickyEvent {
   videoUrl?: string; // e.g., YouTube embed or Twitch mock
 }
 
+// IMPORTANT: Keep event times deterministic.
+// Using Date.now() in module scope can cause SSR/CSR hydration mismatches in Next.js.
+const BASE_TIME = Date.parse('2026-04-12T06:00:00Z');
+
 export const events: VickyEvent[] = [
   {
     id: 'evt-1',
@@ -26,7 +30,7 @@ export const events: VickyEvent[] = [
     category: 'Tech',
     tags: ['React', 'NextJS', 'WebDev'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 3600000), // started 1 hour ago
+    scheduledTime: new Date(BASE_TIME - 60 * 60 * 1000),
     description: 'Join the top minds in tech to discuss the evolution of frontend frameworks. We will dive deep into React 19, Next.js App Router, and the modern UI landscape.'
   },
   {
@@ -39,7 +43,7 @@ export const events: VickyEvent[] = [
     category: 'Gaming',
     tags: ['Tournament', 'FPS', 'Pro'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 7200000),
+    scheduledTime: new Date(BASE_TIME - 2 * 60 * 60 * 1000),
     description: 'The moment we have all been waiting for. Team Alpha vs Team Omega. Who will lift the trophy this year?'
   },
   {
@@ -52,7 +56,7 @@ export const events: VickyEvent[] = [
     category: 'Music',
     tags: ['Lofi', 'Study', 'Chill'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 86400000), // ongoing
+    scheduledTime: new Date(BASE_TIME - 24 * 60 * 60 * 1000),
   },
   {
     id: 'evt-4',
@@ -64,7 +68,7 @@ export const events: VickyEvent[] = [
     category: 'Education',
     tags: ['Coding', 'Tutorial'],
     isLive: false,
-    scheduledTime: new Date(Date.now() + 86400000 * 2), // 2 days from now
+    scheduledTime: new Date(BASE_TIME + 2 * 24 * 60 * 60 * 1000),
   },
   {
     id: 'evt-5',
@@ -76,7 +80,7 @@ export const events: VickyEvent[] = [
     category: 'Tech',
     tags: ['AI', 'AGI', 'Future'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 1200000),
+    scheduledTime: new Date(BASE_TIME - 20 * 60 * 1000),
   },
   {
     id: 'evt-6',
@@ -88,7 +92,7 @@ export const events: VickyEvent[] = [
     category: 'Crypto',
     tags: ['Bitcoin', 'Trading', 'Finance'],
     isLive: false,
-    scheduledTime: new Date(Date.now() + 3600000 * 5),
+    scheduledTime: new Date(BASE_TIME + 5 * 60 * 60 * 1000),
   },
   {
     id: 'evt-7',
@@ -100,7 +104,7 @@ export const events: VickyEvent[] = [
     category: 'Music',
     tags: ['Festival', 'Live Music', 'EDM'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 5400000),
+    scheduledTime: new Date(BASE_TIME - 90 * 60 * 1000),
   },
   {
     id: 'evt-8',
@@ -112,7 +116,7 @@ export const events: VickyEvent[] = [
     category: 'Tech',
     tags: ['Blockchain', 'Web3', 'Ethereum'],
     isLive: false,
-    scheduledTime: new Date(Date.now() + 86400000 * 5),
+    scheduledTime: new Date(BASE_TIME + 5 * 24 * 60 * 60 * 1000),
   },
   {
     id: 'evt-9',
@@ -124,7 +128,7 @@ export const events: VickyEvent[] = [
     category: 'Gaming',
     tags: ['RPG', 'Speedrun', 'Soulsborne'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 2000000),
+    scheduledTime: new Date(BASE_TIME - 33 * 60 * 1000),
   },
   {
     id: 'evt-10',
@@ -136,7 +140,7 @@ export const events: VickyEvent[] = [
     category: 'Education',
     tags: ['Language', 'English', 'Learning'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 300000),
+    scheduledTime: new Date(BASE_TIME - 5 * 60 * 1000),
   },
   {
     id: 'evt-11',
@@ -148,7 +152,7 @@ export const events: VickyEvent[] = [
     category: 'Entertainment',
     tags: ['Comedy', 'Live Show', 'Fun'],
     isLive: false,
-    scheduledTime: new Date(Date.now() + 86400000 * 7),
+    scheduledTime: new Date(BASE_TIME + 7 * 24 * 60 * 60 * 1000),
   },
   {
     id: 'evt-12',
@@ -160,7 +164,7 @@ export const events: VickyEvent[] = [
     category: 'Sports',
     tags: ['Football', 'Soccer', 'Live Sports'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 4000000),
+    scheduledTime: new Date(BASE_TIME - 66 * 60 * 1000),
   },
   {
     id: 'evt-13',
@@ -172,7 +176,7 @@ export const events: VickyEvent[] = [
     category: 'Gaming',
     tags: ['Indie', 'Devlog', 'Gaming'],
     isLive: true,
-    scheduledTime: new Date(Date.now() - 1000000),
+    scheduledTime: new Date(BASE_TIME - 17 * 60 * 1000),
   },
   {
     id: 'evt-14',
@@ -184,6 +188,6 @@ export const events: VickyEvent[] = [
     category: 'Education',
     tags: ['Cooking', 'Food', 'Masterclass'],
     isLive: false,
-    scheduledTime: new Date(Date.now() + 86400000 * 3),
+    scheduledTime: new Date(BASE_TIME + 3 * 24 * 60 * 60 * 1000),
   },
 ];

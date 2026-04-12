@@ -2,8 +2,9 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
-import { format, isPast } from 'date-fns';
+import { format } from 'date-fns';
 import { Heart, Share2, Play, Users, Calendar } from 'lucide-react';
 import { VickyEvent } from '@/data/events';
 
@@ -32,10 +33,12 @@ export default function EventCard({ event, index }: EventCardProps) {
       <div className="glass-panel" style={{ borderRadius: 22 }}>
         {/* Thumbnail */}
         <Link href={`/event/${event.id}`} className="block relative overflow-hidden" style={{ borderRadius: '22px 22px 0 0', aspectRatio: '16/10' }}>
-          <img
+          <Image
             src={event.thumbnailUrl}
             alt={event.title}
-            className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            fill
+            sizes="(max-width: 640px) 92vw, (max-width: 1024px) 46vw, 23vw"
+            className="object-cover transition-transform duration-700 group-hover:scale-110"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent opacity-90 group-hover:opacity-60 transition-opacity" />
 
@@ -86,7 +89,7 @@ export default function EventCard({ event, index }: EventCardProps) {
             <Link href={`/event/${event.id}`}>{event.title}</Link>
           </h3>
           <div className="flex items-center gap-2 mb-4">
-            <img src={event.hostAvatar} alt={event.hostName} className="w-5 h-5 rounded-full ring-1 ring-white/20" />
+            <Image src={event.hostAvatar} alt={event.hostName} width={20} height={20} className="w-5 h-5 rounded-full ring-1 ring-white/20" />
             <span className="text-xs text-white/40">{event.hostName}</span>
           </div>
           <div className="flex items-center justify-between pt-3 border-t border-white/5">

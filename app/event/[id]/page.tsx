@@ -1,7 +1,7 @@
 'use client';
 
-import { use, useEffect, useState } from 'react';
-import { notFound } from 'next/navigation';
+import { use, useState } from 'react';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { Heart, Share2, Users, Calendar, AlertCircle } from 'lucide-react';
 import { format } from 'date-fns';
@@ -60,7 +60,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
                   <h2 className="text-2xl font-bold text-white mb-2">Event starts later</h2>
                   <p className="text-gray-300">{formattedDate}</p>
                 </div>
-                <img src={event.thumbnailUrl} alt={event.title} className="w-full h-full object-cover filter brightness-50" />
+                <Image
+                  src={event.thumbnailUrl}
+                  alt={event.title}
+                  fill
+                  sizes="(max-width: 1024px) 100vw, 70vw"
+                  className="object-cover brightness-50"
+                />
               </div>
             )}
 
@@ -119,7 +125,13 @@ export default function EventPage({ params }: { params: Promise<{ id: string }> 
             {/* Host info & Description */}
             <div className="flex flex-col md:flex-row gap-6">
                <div className="flex items-center gap-4 min-w-[200px]">
-                  <img src={event.hostAvatar} alt={event.hostName} className="w-14 h-14 rounded-full border-2 border-fuchsia-500/50 shadow-[0_0_15px_rgba(255,0,127,0.3)] object-cover" />
+                  <Image
+                    src={event.hostAvatar}
+                    alt={event.hostName}
+                    width={56}
+                    height={56}
+                    className="w-14 h-14 rounded-full border-2 border-fuchsia-500/50 shadow-[0_0_15px_rgba(255,0,127,0.3)] object-cover"
+                  />
                   <div>
                     <h3 className="font-semibold text-white text-lg">{event.hostName}</h3>
                     <p className="text-sm text-gray-400">Verified Host</p>

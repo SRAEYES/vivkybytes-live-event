@@ -1,8 +1,10 @@
 'use client';
 
 import { useState, useEffect, useRef, useCallback } from 'react';
-import { motion, AnimatePresence, useMotionValue, useTransform } from 'framer-motion';
-import { Play, Plus } from 'lucide-react';
+import { useRouter } from 'next/navigation';
+import Image from 'next/image';
+import { motion } from 'framer-motion';
+import { ChevronLeft, ChevronRight, Play, Plus } from 'lucide-react';
 
 const carouselItems = [
   {
@@ -67,17 +69,29 @@ function StarRating({ rating }: { rating: string }) {
 }
 
 export default function HeroCarousel() {
+  const router = useRouter();
   const [activeIndex, setActiveIndex] = useState(2);
+  const [autoPlayEnabled, setAutoPlayEnabled] = useState(true);
+  const [xOffsets, setXOffsets] = useState({ near: 340, far: 570 });
   const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const dragStartX = useRef(0);
   const isDragging = useRef(false);
 
+  const pauseAutoPlay = useCallback(() => {
+    setAutoPlayEnabled(false);
+  }, []);
+
   const startAutoPlay = useCallback(() => {
+    if (!autoPlayEnabled) return;
+    if (autoPlayRef.current) {
+      clearInterval(autoPlayRef.current);
+      autoPlayRef.current = null;
+    }
     autoPlayRef.current = setInterval(() => {
       setActiveIndex((prev) => (prev + 1) % carouselItems.length);
-    }, 6000);
-  }, []);
+    }, 9500);
+  }, [autoPlayEnabled]);
 
   const stopAutoPlay = useCallback(() => {
     if (autoPlayRef.current) {
@@ -87,9 +101,38 @@ export default function HeroCarousel() {
   }, []);
 
   useEffect(() => {
-    startAutoPlay();
+    if (autoPlayEnabled) startAutoPlay();
     return () => stopAutoPlay();
-  }, [startAutoPlay, stopAutoPlay]);
+  }, [autoPlayEnabled, startAutoPlay, stopAutoPlay]);
+
+  useEffect(() => {
+    const el = carouselRef.current;
+    if (!el) return;
+    const compute = () => {
+      const width = el.clientWidth || 1200;
+      const near = Math.round(Math.min(340, Math.max(210, width * 0.22)));
+      const far = Math.round(Math.min(620, near * 1.68));
+      setXOffsets({ near, far });
+    };
+    compute();
+    const ro = new ResizeObserver(() => compute());
+    ro.observe(el);
+    window.addEventListener('resize', compute);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener('resize', compute);
+    };
+  }, []);
+
+  const goNext = useCallback(() => {
+    setActiveIndex((p) => (p + 1) % carouselItems.length);
+    pauseAutoPlay();
+  }, [pauseAutoPlay]);
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((p) => (p - 1 + carouselItems.length) % carouselItems.length);
+    pauseAutoPlay();
+  }, [pauseAutoPlay]);
 
   const handleMouseDown = (e: React.MouseEvent) => {
     dragStartX.current = e.clientX;
@@ -102,9 +145,9 @@ export default function HeroCarousel() {
     if (Math.abs(diff) > 50) {
       if (diff > 0) setActiveIndex((p) => (p + 1) % carouselItems.length);
       else setActiveIndex((p) => (p - 1 + carouselItems.length) % carouselItems.length);
+      pauseAutoPlay();
     }
     isDragging.current = false;
-    startAutoPlay();
   };
   const handleTouchStart = (e: React.TouchEvent) => {
     dragStartX.current = e.touches[0].clientX;
@@ -115,8 +158,8 @@ export default function HeroCarousel() {
     if (Math.abs(diff) > 40) {
       if (diff > 0) setActiveIndex((p) => (p + 1) % carouselItems.length);
       else setActiveIndex((p) => (p - 1 + carouselItems.length) % carouselItems.length);
+      pauseAutoPlay();
     }
-    startAutoPlay();
   };
 
   const getItemStyle = (index: number) => {
@@ -129,7 +172,7 @@ export default function HeroCarousel() {
 
     if (absOffset > 2) return null;
 
-    const xMap: Record<number, number> = { 0: 0, 1: 340, '-1': -340, 2: 570, '-2': -570 };
+    const xMap: Record<number, number> = { 0: 0, 1: xOffsets.near, '-1': -xOffsets.near, 2: xOffsets.far, '-2': -xOffsets.far };
     const scaleMap: Record<number, number> = { 0: 1.15, 1: 0.88, '-1': 0.88, 2: 0.72, '-2': 0.72 };
     const opacMap: Record<number, number> = { 0: 1, 1: 0.60, '-1': 0.60, 2: 0.30, '-2': 0.30 };
     const zMap: Record<number, number> = { 0: 30, 1: 20, '-1': 20, 2: 10, '-2': 10 };
@@ -169,7 +212,7 @@ export default function HeroCarousel() {
 
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4 relative z-20">
           <motion.button
-            onClick={() => window.location.href = `/event/evt-${active.id}`}
+            onClick={() => router.push(`/event/evt-${active.id}`)}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
             className="flex items-center gap-2 px-8 py-3.5 rounded-full font-bold text-sm text-white"
@@ -198,10 +241,51 @@ export default function HeroCarousel() {
         style={{ perspective: 1400 }}
         onMouseDown={handleMouseDown}
         onMouseUp={handleMouseUp}
-        onMouseLeave={() => { isDragging.current = false; startAutoPlay(); }}
+        onMouseLeave={() => { isDragging.current = false; }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
+        onClick={(e) => {
+          if (isDragging.current) return;
+          const target = e.target as HTMLElement | null;
+          if (target?.closest('[data-carousel-card="true"]')) return;
+          const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
+          const x = e.clientX - rect.left;
+          if (x > rect.width / 2) goNext();
+          else goPrev();
+        }}
       >
+        {/* Prev/Next controls */}
+        <div className="absolute inset-0 z-30 pointer-events-none">
+          <div className="absolute left-3 top-1/2 -translate-y-1/2 pointer-events-auto">
+            <button
+              type="button"
+              aria-label="Previous"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goPrev();
+              }}
+              className="glass-icon w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white"
+            >
+              <ChevronLeft size={18} />
+            </button>
+          </div>
+          <div className="absolute right-3 top-1/2 -translate-y-1/2 pointer-events-auto">
+            <button
+              type="button"
+              aria-label="Next"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                goNext();
+              }}
+              className="glass-icon w-10 h-10 rounded-full flex items-center justify-center text-white/70 hover:text-white"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </div>
+        </div>
+
         {carouselItems.map((item, index) => {
           const style = getItemStyle(index);
           if (!style) return null;
@@ -209,6 +293,7 @@ export default function HeroCarousel() {
           return (
             <motion.div
               key={item.id}
+              data-carousel-card="true"
               initial={false}
               animate={{
                 x: style.x,
@@ -216,17 +301,29 @@ export default function HeroCarousel() {
                 opacity: style.opacity,
                 rotateY: style.rotateY,
               }}
-              transition={{ duration: 0.65, ease: [0.32, 0.72, 0, 1] }}
+              transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
               style={{ zIndex: style.zIndex, transformStyle: 'preserve-3d' }}
-              className="absolute w-[220px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
-              onClick={() => !isActive && setActiveIndex(index)}
+              className="absolute relative w-[220px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
+              onClick={() => {
+                if (!isActive) {
+                  setActiveIndex(index);
+                  pauseAutoPlay();
+                }
+              }}
             >
               {/* Card glow border */}
               {isActive && (
                 <div className="absolute inset-0 rounded-3xl ring-1 ring-violet-400/30 shadow-[0_0_60px_rgba(124,58,237,0.3)] z-20 pointer-events-none" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent z-10" />
-              <img src={item.image} alt={item.title} className="w-full h-full object-cover" draggable={false} />
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                sizes="(max-width: 640px) 220px, (max-width: 1024px) 320px, 480px"
+                className="object-cover"
+                draggable={false}
+              />
 
               {isActive && (
                 <div className="absolute bottom-6 left-6 right-6 z-20">
@@ -252,7 +349,10 @@ export default function HeroCarousel() {
         {carouselItems.map((_, i) => (
           <button
             key={i}
-            onClick={() => { setActiveIndex(i); stopAutoPlay(); startAutoPlay(); }}
+            onClick={() => {
+              setActiveIndex(i);
+              pauseAutoPlay();
+            }}
             className={`rounded-full transition-all duration-300 ${i === activeIndex ? 'w-8 h-2 bg-violet-400' : 'w-2 h-2 bg-white/20 hover:bg-white/40'}`}
           />
         ))}

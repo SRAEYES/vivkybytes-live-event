@@ -1,18 +1,87 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
-import { Search, Bell, Tv, Home, Heart, User, LayoutGrid, Settings, LogOut } from 'lucide-react';
+import { Bell, Tv, Home, Heart, User, LayoutGrid, Settings, LogOut } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 export default function Navbar() {
   const pathname = usePathname();
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfile, setShowProfile] = useState(false);
+  const [hash, setHash] = useState(() => (typeof window !== 'undefined' ? window.location.hash : ''));
+
+  const navRef = useRef<HTMLElement | null>(null);
+  const notifWrapRef = useRef<HTMLDivElement | null>(null);
+  const profileWrapRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    // Hash-based highlighting for in-page sections (e.g. /#categories)
+    const onHashChange = () => setHash(window.location.hash);
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
+  }, []);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setShowNotifications(false);
+        setShowProfile(false);
+      }
+    };
+    const onPointerDown = (e: MouseEvent | TouchEvent) => {
+      const target = e.target as Node | null;
+      if (!target) return;
+
+      const clickedNotifications = !!notifWrapRef.current?.contains(target);
+      const clickedProfile = !!profileWrapRef.current?.contains(target);
+      const clickedNav = !!navRef.current?.contains(target);
+
+      if (!clickedNav) {
+        setShowNotifications(false);
+        setShowProfile(false);
+        return;
+      }
+
+      if (!clickedNotifications) setShowNotifications(false);
+      if (!clickedProfile) setShowProfile(false);
+    };
+
+    document.addEventListener('keydown', onKeyDown);
+    document.addEventListener('mousedown', onPointerDown);
+    document.addEventListener('touchstart', onPointerDown, { passive: true });
+    return () => {
+      document.removeEventListener('keydown', onKeyDown);
+      document.removeEventListener('mousedown', onPointerDown);
+      document.removeEventListener('touchstart', onPointerDown);
+    };
+  }, []);
+
+  const activeKey = useMemo(() => {
+    if (pathname.startsWith('/following')) return 'following';
+    if (pathname === '/' && hash === '#categories') return 'categories';
+    if (pathname === '/') return 'live';
+    return 'live';
+  }, [pathname, hash]);
+
+  const navItems = useMemo(
+    () => [
+      { key: 'live', href: '/', label: 'Live Now', icon: <Home size={16} /> },
+      { key: 'categories', href: '/#categories', label: 'Categories', icon: <LayoutGrid size={16} /> },
+      { key: 'following', href: '/following', label: 'Following', icon: <Heart size={16} /> },
+    ],
+    []
+  );
+
+  const activeIndex = useMemo(() => {
+    const idx = navItems.findIndex((i) => i.key === activeKey);
+    return idx === -1 ? 0 : idx;
+  }, [navItems, activeKey]);
 
   return (
-    <nav className="glass-panel sticky top-0 z-50 px-6 py-3 flex items-center justify-between">
+    <nav ref={navRef} className="glass-panel border-0 sticky top-0 z-50 px-4 sm:px-6 py-3 flex items-center justify-between">
       {/* Logo */}
       <Link href="/" className="flex items-center gap-3 group">
         <div className="relative flex items-center justify-center glass-icon w-10 h-10 rounded-2xl text-violet-400 shadow-lg transition-all">
@@ -23,32 +92,60 @@ export default function Navbar() {
         </span>
       </Link>
 
+      {/* Mobile nav (icons) */}
+      <div className="md:hidden flex items-center gap-1 glass-icon rounded-full px-1.5 py-1.5">
+        {navItems.map((item) => (
+          <Link
+            key={item.key}
+            href={item.href}
+            aria-label={item.label}
+            className={
+              `w-10 h-10 rounded-full flex items-center justify-center transition-all ` +
+              (activeKey === item.key ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white hover:bg-white/5')
+            }
+            onClick={() => {
+              if (item.key === 'categories') setHash('#categories');
+              if (item.key === 'live') setHash('');
+            }}
+          >
+            {item.icon}
+          </Link>
+        ))}
+      </div>
+
       {/* Center — glassmorphic pill nav */}
-      <div className="hidden md:flex items-center gap-1 glass-icon rounded-full px-2 py-2">
-        <Link
-          href="/"
-          className={`flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all ${pathname === '/' ? 'bg-white/10 text-white shadow-inner' : 'text-white/50 hover:text-white hover:bg-white/5'}`}
-        >
-          <Home size={16} /> Live Now
-        </Link>
-        <Link
-          href="/#categories"
-          className="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all text-white/50 hover:text-white hover:bg-white/5"
-        >
-          <LayoutGrid size={16} /> Categories
-        </Link>
-        <Link
-          href="/#categories"
-          className="flex items-center gap-2 px-5 py-2 rounded-full text-sm font-medium transition-all text-white/50 hover:text-white hover:bg-white/5"
-        >
-          <Heart size={16} /> Following
-        </Link>
+      <div className="hidden md:grid grid-cols-3 items-center gap-1 glass-icon rounded-full px-2 py-2 relative w-[520px]">
+        <motion.span
+          layoutId="navActivePill"
+          className="absolute top-2 bottom-2 rounded-full bg-white/10 shadow-inner"
+          animate={{ left: `calc(${activeIndex * 33.333}% + 8px)`, width: 'calc(33.333% - 16px)' }}
+          transition={{ type: 'spring', stiffness: 520, damping: 40 }}
+        />
+
+        {navItems.map((item) => (
+          <Link
+            key={item.key}
+            href={item.href}
+            className={
+              `relative z-10 flex items-center justify-center gap-2 px-4 py-2 rounded-full text-sm font-medium transition-all ` +
+              (activeKey === item.key
+                ? 'text-white'
+                : 'text-white/50 hover:text-white hover:bg-white/5')
+            }
+            onClick={() => {
+              if (item.key === 'categories') setHash('#categories');
+              if (item.key === 'live') setHash('');
+            }}
+          >
+            {item.icon} {item.label}
+          </Link>
+        ))}
       </div>
 
       {/* Right side glass icons */}
       <div className="flex items-center gap-3 relative">
         {/* Bell */}
-        <div className="relative">
+        <div ref={notifWrapRef} className="relative">
           <button 
             onClick={() => { setShowNotifications(!showNotifications); setShowProfile(false); }}
             className="glass-icon relative w-10 h-10 rounded-full flex items-center justify-center text-white/50 hover:text-white"
@@ -80,7 +177,7 @@ export default function Navbar() {
                     </div>
                   </div>
                   <div className="flex gap-3 items-start p-2 rounded-xl hover:bg-white/5 transition-colors cursor-pointer">
-                    <img src="https://i.pravatar.cc/150?img=4" alt="Host" className="w-8 h-8 rounded-full flex-shrink-0" />
+                    <Image src="https://i.pravatar.cc/150?img=4" alt="Host" width={32} height={32} className="w-8 h-8 rounded-full flex-shrink-0" />
                     <div>
                       <p className="text-sm text-white/90">CodeWithVicky scheduled a new event.</p>
                       <p className="text-xs text-white/40 mt-1">1 hour ago</p>
@@ -93,12 +190,12 @@ export default function Navbar() {
         </div>
 
         {/* Avatar */}
-        <div className="relative">
+        <div ref={profileWrapRef} className="relative">
           <button 
             onClick={() => { setShowProfile(!showProfile); setShowNotifications(false); }}
             className="relative w-10 h-10 rounded-full overflow-hidden ring-2 ring-violet-500/40 hover:ring-violet-400 transition-all"
           >
-            <img src="https://i.pravatar.cc/150?img=11" alt="User" className="w-full h-full object-cover" />
+            <Image src="https://i.pravatar.cc/150?img=11" alt="User" fill sizes="40px" className="object-cover" />
           </button>
           
           <AnimatePresence>

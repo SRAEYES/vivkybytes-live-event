@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Send, Smile, MoreVertical } from 'lucide-react';
 
@@ -98,7 +99,7 @@ export default function LiveChat() {
               animate={{ opacity: 1, x: 0 }}
               className="flex items-start gap-3"
             >
-              <img src={msg.avatar} alt={msg.user} className="w-8 h-8 rounded-full border border-white/20 flex-shrink-0" />
+              <Image src={msg.avatar} alt={msg.user} width={32} height={32} className="w-8 h-8 rounded-full border border-white/20 flex-shrink-0" />
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <span className={`text-sm font-semibold ${msg.user === 'You' ? 'text-fuchsia-400' : msg.isHost ? 'text-yellow-400' : 'text-gray-300'}`}>
