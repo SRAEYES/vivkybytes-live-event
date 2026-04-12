@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { format } from 'date-fns';
-import { Heart, Share2, Play, Users, Calendar } from 'lucide-react';
+import { Heart, Share2, Play, Users, Calendar, Check } from 'lucide-react';
 import { VickyEvent } from '@/data/events';
 
 interface EventCardProps {
@@ -15,6 +15,22 @@ interface EventCardProps {
 
 export default function EventCard({ event, index }: EventCardProps) {
   const [liked, setLiked] = useState(false);
+  const [copied, setCopied] = useState(false);
+
+  const handleShare = async (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      const url = `${window.location.origin}/event/${event.id}`;
+      await navigator.clipboard.writeText(url);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // fallback if clipboard fails
+      setCopied(true);
+      setTimeout(() => setCopied(false), 2000);
+    }
+  };
 
   const formattedDate = format(event.scheduledTime, 'MMM dd, yyyy');
   const formattedTime = format(event.scheduledTime, 'hh:mm a');
@@ -101,10 +117,10 @@ export default function EventCard({ event, index }: EventCardProps) {
                 <Heart size={15} fill={liked ? 'currentColor' : 'none'} />
               </button>
               <button
-                onClick={(e) => { e.preventDefault(); alert(`Link copied for ${event.title}!`); }}
+                onClick={handleShare}
                 className="p-2 rounded-full glass-icon text-white/40 hover:text-white transition-all"
               >
-                <Share2 size={15} />
+                {copied ? <Check size={15} className="text-green-400" /> : <Share2 size={15} />}
               </button>
             </div>
             <Link

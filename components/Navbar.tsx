@@ -116,8 +116,8 @@ export default function Navbar() {
       {/* Center — glassmorphic pill nav */}
       <div className="hidden md:grid grid-cols-3 items-center gap-1 glass-icon rounded-full px-2 py-2 relative w-[520px]">
         <motion.span
-          layoutId="navActivePill"
           className="absolute top-2 bottom-2 rounded-full bg-white/10 shadow-inner"
+          initial={false}
           animate={{ left: `calc(${activeIndex * 33.333}% + 8px)`, width: 'calc(33.333% - 16px)' }}
           transition={{ type: 'spring', stiffness: 520, damping: 40 }}
         />

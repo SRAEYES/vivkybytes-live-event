@@ -3,7 +3,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { motion } from 'framer-motion';
-import { ChevronLeft, ChevronRight, Play, Plus } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Play, Plus, Check } from 'lucide-react';
 
 const carouselItems = [
   {
@@ -71,6 +71,7 @@ export default function HeroCarousel() {
   const router = useRouter();
   const [activeIndex, setActiveIndex] = useState(2);
   const [autoPlayEnabled, setAutoPlayEnabled] = useState(true);
+  const [wishlist, setWishlist] = useState<Set<number>>(new Set());
   const [xOffsets, setXOffsets] = useState({ near: 340, far: 570 });
   const autoPlayRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
@@ -134,6 +135,15 @@ export default function HeroCarousel() {
     setActiveIndex((p) => (p - 1 + carouselItems.length) % carouselItems.length);
     pauseAutoPlay();
   }, [pauseAutoPlay]);
+
+  const toggleWishlist = () => {
+    setWishlist((prev) => {
+      const next = new Set(prev);
+      if (next.has(active.id)) next.delete(active.id);
+      else next.add(active.id);
+      return next;
+    });
+  };
 
   const handleMouseDown = (e: React.MouseEvent) => {
     dragStartX.current = e.clientX;
@@ -225,12 +235,20 @@ export default function HeroCarousel() {
             <Play size={16} fill="white" /> Watch Now
           </motion.button>
           <motion.button
-            onClick={() => alert(`Added ${active.title} to My Wishlist!`)}
+            onClick={toggleWishlist}
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.97 }}
-            className="flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm glass-icon text-white/80"
+            className={`flex items-center justify-center gap-2 w-full sm:w-auto px-8 py-3.5 rounded-full font-semibold text-sm transition-colors ${wishlist.has(active.id) ? 'bg-green-500/20 text-green-400 border border-green-500/30' : 'glass-icon text-white/80'}`}
           >
-            <Plus size={16} /> My Wishlist
+            {wishlist.has(active.id) ? (
+              <>
+                <Check size={16} /> Added to Wishlist
+              </>
+            ) : (
+              <>
+                <Plus size={16} /> My Wishlist
+              </>
+            )}
           </motion.button>
         </div>
       </motion.div>
