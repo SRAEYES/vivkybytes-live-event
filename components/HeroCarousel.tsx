@@ -2,7 +2,6 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
-import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play, Plus } from 'lucide-react';
 
@@ -244,15 +243,6 @@ export default function HeroCarousel() {
         onMouseLeave={() => { isDragging.current = false; }}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        onClick={(e) => {
-          if (isDragging.current) return;
-          const target = e.target as HTMLElement | null;
-          if (target?.closest('[data-carousel-card="true"]')) return;
-          const rect = (e.currentTarget as HTMLDivElement).getBoundingClientRect();
-          const x = e.clientX - rect.left;
-          if (x > rect.width / 2) goNext();
-          else goPrev();
-        }}
       >
         {/* Prev/Next controls */}
         <div className="absolute inset-0 z-30 pointer-events-none">
@@ -293,7 +283,6 @@ export default function HeroCarousel() {
           return (
             <motion.div
               key={item.id}
-              data-carousel-card="true"
               initial={false}
               animate={{
                 x: style.x,
@@ -303,7 +292,7 @@ export default function HeroCarousel() {
               }}
               transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
               style={{ zIndex: style.zIndex, transformStyle: 'preserve-3d' }}
-              className="absolute relative w-[220px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
+              className="absolute w-[220px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
               onClick={() => {
                 if (!isActive) {
                   setActiveIndex(index);
@@ -316,14 +305,7 @@ export default function HeroCarousel() {
                 <div className="absolute inset-0 rounded-3xl ring-1 ring-violet-400/30 shadow-[0_0_60px_rgba(124,58,237,0.3)] z-20 pointer-events-none" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent z-10" />
-              <Image
-                src={item.image}
-                alt={item.title}
-                fill
-                sizes="(max-width: 640px) 220px, (max-width: 1024px) 320px, 480px"
-                className="object-cover"
-                draggable={false}
-              />
+              <img src={item.image} alt={item.title} className="w-full h-full object-cover" draggable={false} />
 
               {isActive && (
                 <div className="absolute bottom-6 left-6 right-6 z-20">
