@@ -114,7 +114,7 @@ export default function Navbar() {
       </div>
 
       {/* Center — glassmorphic pill nav */}
-      <div className="hidden md:grid grid-cols-3 items-center gap-1 glass-icon rounded-full px-2 py-2 relative w-[520px]">
+      <div className="hidden md:grid grid-cols-3 items-center gap-1 glass-icon rounded-full px-2 py-2 relative w-[520px] max-w-[calc(100vw-240px)]">
         <motion.span
           layoutId="navActivePill"
           className="absolute top-2 bottom-2 rounded-full bg-white/10 shadow-inner"

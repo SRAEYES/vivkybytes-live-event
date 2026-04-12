@@ -64,15 +64,15 @@ export default function Home() {
         </motion.div>
 
         {/* Filter Tabs + Search */}
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-10 sticky top-[64px] z-40 py-3">
+        <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4 mb-10 sticky top-[64px] z-40 py-3">
           {/* Category pills */}
-          <div className="flex items-center glass-panel rounded-full px-2 py-2 gap-1 overflow-x-auto no-scrollbar">
+          <div className="w-full md:w-auto max-w-full min-w-0 flex items-center glass-panel rounded-full px-1.5 py-1.5 sm:px-2 sm:py-2 gap-1 overflow-x-auto no-scrollbar">
             {categories.map((cat) => (
               <motion.button
                 key={cat.name}
                 onClick={() => setActiveCategory(cat.name)}
                 whileTap={{ scale: 0.95 }}
-                className={`flex items-center gap-2 px-5 py-2 rounded-full whitespace-nowrap text-sm font-semibold transition-all
+                className={`shrink-0 flex items-center gap-2 px-3 py-1.5 sm:px-5 sm:py-2 rounded-full whitespace-nowrap text-xs sm:text-sm font-semibold transition-all
                   ${activeCategory === cat.name
                     ? 'text-white shadow-inner'
                     : 'text-white/40 hover:text-white/70'}`}
@@ -89,7 +89,7 @@ export default function Home() {
           </div>
 
           {/* Search */}
-          <div className="relative group flex-shrink-0">
+          <div className="relative group w-full md:w-auto flex-shrink-0">
             <div className="absolute inset-y-0 left-4 flex items-center pointer-events-none">
               <Search size={16} className="text-white/30 group-focus-within:text-violet-400 transition-colors" />
             </div>
@@ -98,7 +98,7 @@ export default function Home() {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Search events, hosts…"
-              className="w-72 pl-10 pr-4 py-3 glass-panel rounded-full text-sm text-white placeholder-white/25 focus:outline-none focus:ring-2 focus:ring-violet-500/40 transition-all"
+              className="w-full sm:w-72 pl-10 pr-4 py-3 glass-panel rounded-full text-sm text-white placeholder-white/25 focus:outline-none focus:ring-2 focus:ring-violet-500/40 transition-all"
             />
           </div>
         </div>
