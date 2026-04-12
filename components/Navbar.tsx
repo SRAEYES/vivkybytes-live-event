@@ -87,7 +87,7 @@ export default function Navbar() {
         <div className="relative flex items-center justify-center glass-icon w-10 h-10 rounded-2xl text-violet-400 shadow-lg transition-all">
           <Tv size={20} strokeWidth={2.5} />
         </div>
-        <span className="hidden sm:inline text-xl font-bold tracking-tight">
+        <span className="text-xl font-bold tracking-tight">
           Vicky<span className="grad-text">Bytes</span>
         </span>
       </Link>
@@ -114,7 +114,7 @@ export default function Navbar() {
       </div>
 
       {/* Center — glassmorphic pill nav */}
-      <div className="hidden md:grid grid-cols-3 items-center gap-1 glass-icon rounded-full px-2 py-2 relative w-[520px] max-w-[calc(100vw-240px)]">
+      <div className="hidden md:grid grid-cols-3 items-center gap-1 glass-icon rounded-full px-2 py-2 relative w-[520px]">
         <motion.span
           layoutId="navActivePill"
           className="absolute top-2 bottom-2 rounded-full bg-white/10 shadow-inner"
@@ -160,7 +160,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 10, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                className="absolute right-0 mt-3 w-80 glass-panel rounded-2xl shadow-2xl p-4 origin-top-right"
+                className="absolute right-0 mt-3 w-80 glass-panel glass-popover rounded-2xl shadow-2xl p-4 origin-top-right"
               >
                 <div className="flex justify-between items-center mb-3 pb-2 border-b border-white/10">
                   <h3 className="text-white font-bold text-sm">Notifications</h3>
@@ -204,7 +204,7 @@ export default function Navbar() {
                 initial={{ opacity: 0, y: 10, scale: 0.95 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 10, scale: 0.95 }}
-                className="absolute right-0 mt-3 w-56 glass-panel rounded-2xl shadow-2xl p-2 origin-top-right"
+                className="absolute right-0 mt-3 w-56 glass-panel glass-popover rounded-2xl shadow-2xl p-2 origin-top-right"
               >
                 <div className="px-3 py-3 border-b border-white/5 mb-1">
                   <p className="text-sm font-bold text-white">Vicky Doe</p>

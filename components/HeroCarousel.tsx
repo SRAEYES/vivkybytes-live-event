@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import Image from 'next/image';
 import { motion } from 'framer-motion';
 import { ChevronLeft, ChevronRight, Play, Plus } from 'lucide-react';
 
@@ -294,7 +295,7 @@ export default function HeroCarousel() {
               }}
               transition={{ duration: 1.05, ease: [0.22, 1, 0.36, 1] }}
               style={{ zIndex: style.zIndex, transformStyle: 'preserve-3d' }}
-              className="absolute w-[280px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
+              className="absolute relative w-[280px] sm:w-[320px] md:w-[480px] aspect-video rounded-3xl overflow-hidden"
               onClick={() => {
                 if (!isActive) {
                   setActiveIndex(index);
@@ -307,7 +308,15 @@ export default function HeroCarousel() {
                 <div className="absolute inset-0 rounded-3xl ring-1 ring-violet-400/30 shadow-[0_0_60px_rgba(124,58,237,0.3)] z-20 pointer-events-none" />
               )}
               <div className="absolute inset-0 bg-gradient-to-t from-black/95 via-black/20 to-transparent z-10" />
-              <img src={item.image} alt={item.title} className="w-full h-full object-cover" draggable={false} />
+              <Image
+                src={item.image}
+                alt={item.title}
+                fill
+                priority={isActive}
+                sizes="(max-width: 640px) 280px, (max-width: 1024px) 320px, 480px"
+                className="object-cover"
+                draggable={false}
+              />
 
               {isActive && (
                 <div className="absolute bottom-6 left-6 right-6 z-20">
